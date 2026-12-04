@@ -1,0 +1,142 @@
+<!doctype html><html lang="en"><head><meta name="robots" content="noindex,nofollow"><meta name="description" content="Play Porcelain Run, an ad-free logic game about getting a fragile vase home."><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Porcelain Run — Handle With Care</title><style>
+:root{color-scheme:dark;--ivory:#f9e5c9;--sub:#a4bcbc;--sea:#73c0a4;--bg:#0b191d;--panel:#192c30}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ivory);font-family:system-ui,sans-serif}main{max-width:29rem;margin:auto;padding:1.1rem .9rem 1.7rem}.deck,.hud,.eyebrow{font:600 .71rem ui-monospace,monospace;letter-spacing:.09em;color:var(--sea)}.eyebrow{margin:.2rem 0}h1{font:500 clamp(2.8rem,12vw,4.5rem)/.89 Georgia,serif;letter-spacing:-.08em;margin:.22em 0 .19em}h1 span{font-style:italic;color:var(--sea)}.lead{color:var(--sub);font-size:.88rem;margin:.4rem 0 .65rem;line-height:1.45}.hud{display:flex;justify-content:space-between;gap:.25rem;padding:.6rem .5rem;background:var(--panel);border-radius:7px 7px 0 0}.canvas-frame{padding:.3rem;background:var(--panel);border-radius:0 0 7px 7px}.board{display:block;width:100%;aspect-ratio:1;border-radius:4px}.actions{display:flex;gap:.32rem;flex-wrap:wrap;margin-top:.55rem}button{font:inherit;font-size:.84rem;color:var(--ivory);min-width:43px;min-height:43px;border-radius:7px;padding:.35rem .55rem;background:var(--panel);border:1px solid #355058;cursor:pointer}button:focus-visible{outline:2px solid var(--sea);outline-offset:2px}button:disabled{opacity:.38;cursor:not-allowed}button.brace{background:#415748;color:#ffefd2}#status{font-size:.84rem;color:#ffb989;min-height:1.15rem;margin:.55rem 0}.deck{display:flex;justify-content:space-between;gap:.3rem}details{font-size:.82rem;color:var(--sub);margin-top:.6rem}details p{line-height:1.45}details strong{color:var(--ivory)}
+@media(max-height:685px){main{max-width:24rem;padding-top:.55rem}h1{font-size:2.8rem}.board{max-width:315px;margin:auto}button{min-height:42px}.lead{margin-bottom:.3rem}}
+</style></head><body><main>
+<div class="eyebrow">FRAGILE FREIGHT SERVICE / <span id="date"></span></div>
+<h1>Porcelain <span>Run.</span></h1>
+<p class="lead">Carry the workshop’s last vase to the depot. A turn without bracing cracks the porcelain. Three cracks and it shatters.</p>
+<div class="hud"><span id="condition"></span><span id="turn"></span><span id="signal"></span></div>
+<div class="canvas-frame"><canvas id="board" class="board" width="300" height="300" role="img" aria-label="WebGL railway board">WebGL canvas required.</canvas></div>
+<div class="actions"><button data-move="up" aria-label="Move up">↑</button><button data-move="left" aria-label="Move left">←</button><button data-move="down" aria-label="Move down">↓</button><button data-move="right" aria-label="Move right">→</button><button class="brace" data-move="wait">Brace</button><button id="undo">Undo</button><button id="reset">Reset</button></div>
+<p id="status" aria-live="polite"></p><div class="deck"><span id="par"></span><span>NO GLUE. NO SPARES.</span></div>
+<details><summary>Signals &amp; handling</summary><p>Drive with the arrows. <strong>Brace</strong> (Space) stops safely and flips the signal. Each move flips the signal before crossing a gate. Orange sun and blue moon gates only admit their matching signal. The next signal is shown above the board. The upper-left’s workshop is your start. The green station at the lower-right is the depot. <strong>Brace before changing direction</strong> to avoid damaging your vase. Z undoes a move; R restarts.</p></details>
+</main><script>const N=6, START=0, END=35, A=['up','right','down','left','wait'], D=[-6,1,6,-1];
+function next(grid,s,action){
+ if(s.cracks>=3||s.pos===END)return null;
+ const a=A.indexOf(action), turn=s.turn+1;
+ if(a<0)return null;
+ if(a===4)return {...s,turn,heading:-1};
+ const d=D[a], pos=s.pos+d;
+ if(pos<0||pos>35||(d===1&&pos%N===0)||(d===-1&&s.pos%N===0))return null;
+ const c=grid[pos];
+ if(c<0||(c>0&&turn%2!==c-1))return null;
+ return {pos,turn,heading:a,cracks:s.cracks+(s.heading!==-1&&s.heading!==a?1:0)};
+}
+const initial=()=>({pos:START,turn:0,heading:-1,cracks:0});
+function solve(grid,maxCracks=2){
+ const queue=[[initial(),[]]], seen=new Set();
+ for(let i=0;i<queue.length;i++){
+  const [s,path]=queue[i];
+  if(s.pos===END)return path;
+  for(const a of A){
+   const n=next(grid,s,a);if(!n||n.cracks>maxCracks)continue;
+   const id=n.pos+36*((n.turn%2)+2*(1+n.heading)+10*n.cracks);
+   if(!seen.has(id)){seen.add(id);queue.push([n,[...path,a]]);}
+  }
+ }
+ return null;
+}
+function daily(id){
+ let seed=2166136261;
+ for(const c of id)seed=Math.imul(seed^c.charCodeAt(0),16777619);
+ let r=seed||2017;
+ function rand(){r^=r<<13;r^=r>>>17;r^=r<<5;return (r>>>0)/4294967296;}
+ for(let k=0;k<500;k++){
+  const grid=Array.from({length:36},()=>{const x=rand();return x<.21?-1:x<.35?1:x<.49?2:0});
+  grid[0]=grid[35]=0;
+  const path=solve(grid,0), quick=solve(grid,2);
+  if(path&&quick&&path.length>=15&&path.length<=26&&quick.length<path.length)return {id,grid,par:path.length,fast:quick.length};
+ }
+ throw new Error('No qualified puzzle');
+}
+function dateId(d=new Date()){return d.toISOString().slice(0,10);}
+
+function setup(canvas){
+ const gl=canvas.getContext('webgl',{alpha:false,antialias:true});
+ if(!gl)throw Error('WebGL unavailable');
+ function shader(type,code){const s=gl.createShader(type);gl.shaderSource(s,code);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s;}
+ const p=gl.createProgram();
+ gl.attachShader(p,shader(gl.VERTEX_SHADER,'attribute vec2 a; attribute vec3 c; varying vec3 col; void main(){gl_Position=vec4(a.x*2.0-1.0,1.0-a.y*2.0,0.,1.);col=c;}'));
+ gl.attachShader(p,shader(gl.FRAGMENT_SHADER,'precision mediump float; varying vec3 col; void main(){gl_FragColor=vec4(col,1.);}'));
+ gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));
+ gl.useProgram(p);const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);
+ for(const [field,num,off] of [['a',2,0],['c',3,8]]){const l=gl.getAttribLocation(p,field);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,num,gl.FLOAT,false,20,off);}
+ return gl;
+}
+const C={base:[.04,.09,.11],path:[.11,.19,.20],wall:[.07,.12,.14],dim:[.22,.34,.35],pot:[.97,.88,.73],pot2:[.89,.77,.59],safe:[.31,.65,.52],sun:[.97,.68,.36],moon:[.50,.63,.82],crack:[.77,.27,.21],trail:[.22,.41,.37]};
+function renderer(canvas){
+ const gl=setup(canvas);
+ return (grid,state,trail)=>{
+  const side=Math.min(1536,Math.max(300,Math.round(canvas.clientWidth*devicePixelRatio)));
+  if(side!==canvas.width){canvas.width=side;canvas.height=side;}
+  const v=[];const vert=(x,y,c)=>v.push(x,y,...c);
+  const tri=(x,y,a,b,w,z,c)=>{vert(x,y,c);vert(a,b,c);vert(w,z,c);};
+  const rect=(x,y,a,b,c)=>{tri(x,y,x+a,y,x+a,y+b,c);tri(x,y,x+a,y+b,x,y+b,c);};
+  const ring=(x,y,r,t,c)=>{for(let i=0;i<26;i++){const a=i*2*Math.PI/26,b=(i+1)*2*Math.PI/26;
+   const p=[x+Math.cos(a)*r,y+Math.sin(a)*r],q=[x+Math.cos(b)*r,y+Math.sin(b)*r],s=[x+Math.cos(a)*(r-t),y+Math.sin(a)*(r-t)],u=[x+Math.cos(b)*(r-t),y+Math.sin(b)*(r-t)];
+   tri(...p,...q,...s,c);tri(...s,...q,...u,c);
+  }};
+  const line=(x,y,a,b,t,c)=>{const l=Math.hypot(a-x,b-y)||1,w=-(b-y)/l*t,z=(a-x)/l*t;tri(x+w,y+z,a+w,b+z,x-w,y-z,c);tri(a+w,b+z,a-w,b-z,x-w,y-z,c);};
+  gl.viewport(0,0,side,side);gl.clearColor(...C.base,1);gl.clear(gl.COLOR_BUFFER_BIT);
+  grid.forEach((cell,i)=>{
+   const size=1/6,x=(i%6)*size,y=Math.floor(i/6)*size,cx=x+size/2,cy=y+size/2;
+   rect(x+.004,y+.004,size-.008,size-.008,cell<0?C.wall:C.path);
+   if(cell<0){for(let z=.022;z<.12;z+=.027)line(x+z,y+.028,x+z+.017,y+.054,.002,C.dim);return;}
+   if(trail.includes(i))rect(cx-.012,cy-.012,.024,.024,C.trail);
+   if(i===0||i===35){rect(x+.009,y+.009,size-.018,.004,C.safe);rect(x+.009,y+size-.013,size-.018,.004,C.safe);ring(cx,cy,.047,.005,C.safe);}
+   if(cell===1||cell===2){
+    const ink=cell===1?C.sun:C.moon;
+    const gateOpen=(state.turn+1)%2===cell-1;
+    ring(cx,cy,.046,gateOpen?.006:.015,ink);
+    if(cell===1)for(let k=0;k<8;k++){const a=k*Math.PI/4;line(cx+Math.cos(a)*.054,cy+Math.sin(a)*.054,cx+Math.cos(a)*.062,cy+Math.sin(a)*.062,.002,ink);}
+    if(cell===2){ring(cx+.014,cy-.009,.038,.006,C.path);rect(cx+.024,cy-.037,.022,.028,C.path);}
+   }
+  });
+  const x=(state.pos%6+.5)/6,y=(Math.floor(state.pos/6)+.5)/6;
+  rect(x-.051,y+.028,.102,.010,C.safe);
+  const poly=[[-.045,-.019],[-.03,-.036],[-.027,-.051],[.027,-.051],[.03,-.036],[.045,-.019],[.037,.027],[-.037,.027]];
+  for(let i=0;i<poly.length;i++){const q=poly[i],p=poly[(i+1)%poly.length];tri(x,y,x+q[0],y+q[1],x+p[0],y+p[1],i%3===0?C.pot2:C.pot);}
+  if(state.cracks>=1){line(x+.003,y-.045,x-.009,y-.02,.003,C.crack);line(x-.009,y-.020,x+.004,y-.007,.003,C.crack);}
+  if(state.cracks>=2){line(x+.034,y-.013,x+.011,y+.005,.003,C.crack);line(x+.011,y+.005,x+.025,y+.025,.003,C.crack);}
+  if(state.cracks>=3){line(x-.033,y+.024,x+.023,y-.035,.005,C.crack);ring(x,y,.070,.008,C.crack);}
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.DYNAMIC_DRAW);gl.drawArrays(gl.TRIANGLES,0,v.length/5);
+ };
+}
+
+const $=x=>document.getElementById(x),p=daily(dateId()); let state=initial(),past=[],draw,trail=[];
+$('date').textContent=p.id;$('par').textContent='Intact par '+p.par;
+function render(){
+ const lost=state.cracks>=3,won=!lost&&state.pos===END;
+ if(draw)draw(p.grid,state,trail);
+ $('condition').textContent=lost?'SHATTERED':state.cracks===0?'INTACT':state.cracks+' / 3 CRACKS';
+ $('turn').textContent='MOVE '+state.turn;$('signal').textContent=(state.turn+1)%2?'NEXT: MOON':'NEXT: SUN';
+ $('board').setAttribute('aria-label','Porcelain at row '+(Math.floor(state.pos/6)+1)+', column '+(state.pos%6+1)+'. '+$('condition').textContent);
+ $('board').dataset.result=lost?'broken':won?'delivered':'running';$('undo').disabled=!past.length;
+ document.querySelectorAll('[data-move]').forEach(b=>b.disabled=lost||won||!draw);
+ if(lost)$('status').textContent='The vase shattered. Undo or start again.';
+ if(won)$('status').textContent=state.cracks===0?'Delivered intact. A perfect landing.':'Delivered. Handle with more care next time.';
+}
+function act(a){
+ if(!draw)return;
+ if(a==='undo'){if(past.length){state=past.pop();trail.pop();$('status').textContent='Last move undone.';render();}return;}
+ if(a==='reset'){state=initial();past=[];trail=[];$('status').textContent='New vase loaded.';render();return;}
+ const n=next(p.grid,state,a);
+ if(!n){if(state.pos!==END&&state.cracks<3)$('status').textContent='Closed track. Use Brace to change the signal.';return;}
+ past.push(state);trail.push(state.pos);
+ $('status').textContent=a==='wait'?'Braced. Your next change of direction is safe.':n.cracks>state.cracks?'Crack. Brace before the next turn.':'';
+ state=n;render();
+}
+try {draw=renderer($('board'));} catch(err) {$('status').textContent='This game needs WebGL. Enable hardware acceleration and reload.';}
+if(draw){
+ document.querySelectorAll('[data-move]').forEach(b=>b.addEventListener('click',()=>act(b.dataset.move)));
+ $('undo').onclick=()=>act('undo');$('reset').onclick=()=>act('reset');
+ document.addEventListener('keydown',e=>{
+  if(e.target.matches('button')&&e.key===' ')return;
+  const a={ArrowUp:'up',ArrowRight:'right',ArrowDown:'down',ArrowLeft:'left',' ':'wait',z:'undo',r:'reset'}[e.key];
+  if(a){e.preventDefault();act(a);}
+ });
+ new ResizeObserver(render).observe($('board'));
+}
+render();
+</script></body></html>
