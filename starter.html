@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A free one-page pencil puzzle by Porcelain Run. No cutting, account, or purchase.">
+<title>Porcelain Run — a free pencil puzzle</title>
+<style>
+:root{--ink:#172e3b;--muted:#435863;--accent:#973b34;--border:#a9b7b7;--paper:#fffdf7}
+*,*:before,*:after{box-sizing:border-box}body{margin:0;background:#f2eee5;color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:54rem;margin:2rem auto;background:var(--paper);padding:clamp(1.25rem,5vw,3.45rem);border:1px solid #d4d0c6}
+header{border-bottom:1px solid var(--border);padding-bottom:1.15rem}.tag{font:700 .77rem/1.4 ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0}
+h1,h2{font-family:Georgia,serif;font-weight:500;line-height:1.04;margin:.4rem 0}.intro{font-size:clamp(2.25rem,7vw,3.65rem);letter-spacing:-.035em}.lede{color:var(--muted);margin:.6rem 0 0;max-width:48ch}
+.layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:2rem;margin:1.55rem 0}
+.h2{font-size:clamp(1.55rem,4vw,2rem);margin:.26rem 0 .7rem}.rules{font-size:.94rem;padding-left:1.2rem;margin:.75rem 0;color:var(--muted)}.rules li{margin:.45rem 0}.rules strong{color:var(--ink)}
+table{border-collapse:collapse;width:100%;table-layout:fixed}td,th{text-align:center;font-weight:700;font:700 .95rem/1 ui-monospace,monospace}table caption{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}th{font-size:.71rem;color:var(--muted)}td{height:clamp(2.2rem,7vw,3.15rem);border:1px solid var(--border);background:white}td.endpoint{color:#fff;background:#203947}td.block{background:#dee3de;color:#243943}td.gate{color:#642723;background:#fcf2e9}td span{pointer-events:none}
+.legend{font:.76rem/1.55 ui-monospace,monospace;color:var(--muted);margin:.5rem 0}.log{margin:1rem 0;display:grid;gap:0;grid-template-columns:repeat(8,1fr);list-style:none;padding:0;border-top:1px solid var(--border);border-left:1px solid var(--border)}.log li{min-height:2rem;border-right:1px solid var(--border);border-bottom:1px solid var(--border);padding:.2rem;font:.65rem ui-monospace,monospace;color:var(--muted)}
+details{border-top:1px solid var(--border);padding:.75rem 0}summary{cursor:pointer;color:var(--ink);font-weight:650}
+.actions{display:flex;gap:.7rem;flex-wrap:wrap;align-items:center;border-top:1px solid var(--border);padding-top:1rem}
+.actions a,.actions button{font:650 .94rem system-ui,sans-serif;border:1px solid #17303c;padding:.55rem .85rem;text-decoration:none;border-radius:.35rem}
+.actions a{background:var(--ink);color:white}.actions button{background:transparent;color:var(--ink);cursor:pointer}a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.print-note{display:none}.mono{font-family:ui-monospace,monospace}.back{margin:.9rem 0 0;color:var(--muted);font-size:.85rem}.back a{color:inherit}
+@media(max-width:700px){main{margin:0 auto}.layout{grid-template-columns:1fr;gap:1.2rem}}
+@media print{@page{size:auto;margin:12mm}body,main{margin:0;border:0;background:white;color:black}main{padding:0;max-width:none}.layout{grid-template-columns:1fr 1fr;gap:10mm;margin:7mm 0}header{padding-bottom:3mm}p,.rules{font-size:10pt}td{height:10mm}.log li{height:9mm}td.endpoint,td.block,td.gate{color:black;background:white}td.endpoint{outline:1.5px solid black;outline-offset:-2px}td.block{font-size:1.3rem}details,.noprint{display:none}.print-note{display:block;font-size:9pt}main{break-inside:avoid}}
+</style></head><body><main>
+<header><p class="tag">Teust · Porcelain Run / Free print-and-play</p><h1 class="intro">Two doors.</h1><p class="lede">One vase, two kinds of timed gate. Can you reach the finish intact in <strong>15 turns</strong>?</p></header>
+<div class="layout"><section aria-label="Puzzle sheet"><table><caption>Two Doors, a six by six puzzle. Start at A1 and finish at F6.</caption>
+<thead><tr><th></th><th scope="col">A</th><th scope="col">B</th><th scope="col">C</th><th scope="col">D</th><th scope="col">E</th><th scope="col">F</th></tr></thead><tbody>
+<tr><th scope="row">1</th><td class="endpoint" aria-label="Start">S</td><td class="gate" aria-label="odd gate">O</td><td class="gate" aria-label="odd gate">O</td><td class="block" aria-label="Blocked">×</td><td class="floor" aria-label="open tile"></td><td class="block" aria-label="Blocked">×</td></tr>
+<tr><th scope="row">2</th><td class="block" aria-label="Blocked">×</td><td class="block" aria-label="Blocked">×</td><td class="gate" aria-label="even gate">E</td><td class="floor" aria-label="open tile"></td><td class="floor" aria-label="open tile"></td><td class="floor" aria-label="open tile"></td></tr>
+<tr><th scope="row">3</th><td class="floor" aria-label="open tile"></td><td class="floor" aria-label="open tile"></td><td class="floor" aria-label="open tile"></td><td class="block" aria-label="Blocked">×</td><td class="floor" aria-label="open tile"></td><td class="gate" aria-label="odd gate">O</td></tr>
+<tr><th scope="row">4</th><td class="floor" aria-label="open tile"></td><td class="floor" aria-label="open tile"></td><td class="gate" aria-label="even gate">E</td><td class="floor" aria-label="open tile"></td><td class="gate" aria-label="even gate">E</td><td class="floor" aria-label="open tile"></td></tr>
+<tr><th scope="row">5</th><td class="block" aria-label="Blocked">×</td><td class="block" aria-label="Blocked">×</td><td class="floor" aria-label="open tile"></td><td class="floor" aria-label="open tile"></td><td class="floor" aria-label="open tile"></td><td class="floor" aria-label="open tile"></td></tr>
+<tr><th scope="row">6</th><td class="floor" aria-label="open tile"></td><td class="floor" aria-label="open tile"></td><td class="floor" aria-label="open tile"></td><td class="floor" aria-label="open tile"></td><td class="block" aria-label="Blocked">×</td><td class="endpoint" aria-label="Finish">F</td></tr>
+</tbody></table><p class="legend"><b>×</b> blocked · <b>E</b> even gate · <b>O</b> odd gate</p>
+<p class="tag">Your action log</p><ol class="log"><li>1</li><li>2</li><li>3</li><li>4</li><li>5</li><li>6</li><li>7</li><li>8</li><li>9</li><li>10</li><li>11</li><li>12</li><li>13</li><li>14</li><li>15</li><li>16</li></ol></section>
+<section aria-label="Rules"><p class="tag">Pencil only · solo</p><h2 class="h2">Deliver intact.</h2><ol class="rules"><li>Start on <strong>S</strong> at turn 0. One action uses one turn. The first action is turn 1.</li><li><strong>Move one square</strong> with U, R, D, or L. Stay on the grid and never enter ×.</li><li><strong>Brace</strong> with B to stay put and reset your heading. You may pick any direction as your first move or after B. Otherwise keep going in the same direction.</li><li>Enter <strong>E</strong> on an even turn and <strong>O</strong> on an odd turn. Bracing counts as a turn even on a gate; the gate only checks at entry.</li><li>Reach <strong>F</strong>. There is exactly one shortest intact route.</li></ol>
+<details><summary>Show the solution</summary><p class="mono">R B R B B D D D D B R R R B D</p></details>
+</section></div>
+<div class="actions noprint"><button id="print" type="button">Print the free puzzle</button><a href="https://tindeth.gumroad.com/l/porcelain-run-paper-edition?utm_source=free_print_sample&amp;utm_medium=product_sample&amp;utm_campaign=porcelain_run_paper">Get 10 different puzzles · $4.90</a></div>
+<p class="back noprint">US Letter and A4 included in the paid edition. <a href="./">Back to the free daily game</a>.</p>
+<p class="print-note">Answer online: thealiphant.github.io/porcelain-run-preview/starter.html</p>
+</main><script>document.getElementById('print').addEventListener('click',()=>window.print());</script></body></html>
