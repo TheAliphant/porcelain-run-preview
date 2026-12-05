@@ -67,7 +67,13 @@ function setup(canvas){
 }
 const C={base:[.04,.09,.11],path:[.11,.19,.20],wall:[.07,.12,.14],dim:[.22,.34,.35],pot:[.97,.88,.73],pot2:[.89,.77,.59],safe:[.31,.65,.52],sun:[.97,.68,.36],moon:[.50,.63,.82],crack:[.77,.27,.21],trail:[.22,.41,.37]};
 function renderer(canvas){
- const gl=setup(canvas);
+ let gl,ctx;
+ try {gl=setup(canvas);} catch(err){
+  const replacement=canvas.cloneNode(false);
+  canvas.replaceWith(replacement);canvas=replacement;
+  ctx=canvas.getContext('2d',{alpha:false});
+  if(!ctx)throw Error('Canvas unavailable');
+ }
  return (grid,state,trail)=>{
   const side=Math.min(1536,Math.max(300,Math.round(canvas.clientWidth*devicePixelRatio)));
   if(side!==canvas.width){canvas.width=side;canvas.height=side;}
@@ -79,7 +85,8 @@ function renderer(canvas){
    tri(...p,...q,...s,c);tri(...s,...q,...u,c);
   }};
   const line=(x,y,a,b,t,c)=>{const l=Math.hypot(a-x,b-y)||1,w=-(b-y)/l*t,z=(a-x)/l*t;tri(x+w,y+z,a+w,b+z,x-w,y-z,c);tri(a+w,b+z,a-w,b-z,x-w,y-z,c);};
-  gl.viewport(0,0,side,side);gl.clearColor(...C.base,1);gl.clear(gl.COLOR_BUFFER_BIT);
+  if(gl){gl.viewport(0,0,side,side);gl.clearColor(...C.base,1);gl.clear(gl.COLOR_BUFFER_BIT);}
+  else {ctx.setTransform(side,0,0,side,0,0);ctx.fillStyle='rgb(10,23,28)';ctx.fillRect(0,0,1,1);}
   grid.forEach((cell,i)=>{
    const size=1/6,x=(i%6)*size,y=Math.floor(i/6)*size,cx=x+size/2,cy=y+size/2;
    rect(x+.004,y+.004,size-.008,size-.008,cell<0?C.wall:C.path);
@@ -101,7 +108,15 @@ function renderer(canvas){
   if(state.cracks>=1){line(x+.003,y-.045,x-.009,y-.02,.003,C.crack);line(x-.009,y-.020,x+.004,y-.007,.003,C.crack);}
   if(state.cracks>=2){line(x+.034,y-.013,x+.011,y+.005,.003,C.crack);line(x+.011,y+.005,x+.025,y+.025,.003,C.crack);}
   if(state.cracks>=3){line(x-.033,y+.024,x+.023,y-.035,.005,C.crack);ring(x,y,.070,.008,C.crack);}
-  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.DYNAMIC_DRAW);gl.drawArrays(gl.TRIANGLES,0,v.length/5);
+  if(gl){gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.DYNAMIC_DRAW);gl.drawArrays(gl.TRIANGLES,0,v.length/5);}
+  else {
+   let last='';
+   for(let i=0;i<v.length;i+=15){
+    const ink='rgb('+Math.round(v[i+2]*255)+','+Math.round(v[i+3]*255)+','+Math.round(v[i+4]*255)+')';
+    if(ink!==last){ctx.fillStyle=ink;last=ink;}
+    ctx.beginPath();ctx.moveTo(v[i],v[i+1]);ctx.lineTo(v[i+5],v[i+6]);ctx.lineTo(v[i+10],v[i+11]);ctx.closePath();ctx.fill();
+   }
+  }
  };
 }
 
@@ -128,7 +143,7 @@ function act(a){
  $('status').textContent=a==='wait'?'Braced. Your next change of direction is safe.':n.cracks>state.cracks?'Crack. Brace before the next turn.':'';
  state=n;render();
 }
-try {draw=renderer($('board'));} catch(err) {$('status').textContent='This game needs WebGL. Enable hardware acceleration and reload.';}
+try {draw=renderer($('board'));} catch(err) {$('status').textContent='Canvas is unavailable in this browser. Try a current browser for the free game.';}
 if(draw){
  document.querySelectorAll('[data-move]').forEach(b=>b.addEventListener('click',()=>act(b.dataset.move)));
  $('undo').onclick=()=>act('undo');$('reset').onclick=()=>act('reset');
