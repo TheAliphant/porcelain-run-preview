@@ -38,4 +38,29 @@ details{border-top:1px solid var(--border);padding:.75rem 0}summary{cursor:point
 <div class="actions noprint"><button id="print" type="button">Print the free puzzle</button><a target="_blank" rel="noopener" href="https://tindeth.gumroad.com/l/porcelain-run-paper-edition?utm_source=free_print_sample&amp;utm_medium=product_sample&amp;utm_campaign=porcelain_run_paper">Get the 10-puzzle Paper Edition</a></div>
 <p class="back noprint">US Letter and A4 included in the paid edition. <a href="./">Back to the free daily game</a>.</p>
 <p class="print-note">Answer online: thealiphant.github.io/porcelain-run-preview/starter.html</p>
-</main><script>document.getElementById('print').addEventListener('click',()=>window.print());</script></body></html>
+</main><script>document.getElementById('print').addEventListener('click',()=>window.print());</script><script>
+(() => {
+  // Preserve only existing, non-identifying public discovery labels.
+  const ref = new URLSearchParams(location.search);
+  const source = ref.get('utm_source'), medium = ref.get('utm_medium');
+  const allowed = (source === 'xander_develops' && medium === 'creator_review') ||
+    (source === 'dle_arena' && medium === 'referral');
+  if (!allowed || ref.get('utm_campaign') !== 'porcelain_run_daily') return;
+  const paid = document.querySelector('a[href^="https://tindeth.gumroad.com/l/porcelain-run-paper-edition?"]');
+  if (paid) {
+    const next = new URL(paid.href);
+    next.searchParams.set('utm_source', source);
+    next.searchParams.set('utm_medium', medium);
+    next.searchParams.set('utm_content', 'free_print_sample');
+    paid.href = next.href;
+  }
+  const back = document.querySelector('a[href="./"]');
+  if (back) {
+    const next = new URL(back.href);
+    next.searchParams.set('utm_source', source);
+    next.searchParams.set('utm_medium', medium);
+    next.searchParams.set('utm_campaign', 'porcelain_run_daily');
+    back.href = next.href;
+  }
+})();
+</script></body></html>

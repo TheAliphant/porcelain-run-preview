@@ -187,6 +187,15 @@ render();
     (source === 'xander_develops' && medium === 'creator_review') ||
     (source === 'dle_arena' && medium === 'referral');
   if (!allowed || ref.get('utm_campaign') !== 'porcelain_run_daily') return;
+  // Keep the existing public referral through the optional free sample.
+  const sample = document.querySelector('a[href="./starter.html"]');
+  if (sample) {
+    const next = new URL(sample.href);
+    next.searchParams.set('utm_source', source);
+    next.searchParams.set('utm_medium', medium);
+    next.searchParams.set('utm_campaign', 'porcelain_run_daily');
+    sample.href = next.href;
+  }
   const exact = 'https://tindeth.gumroad.com/l/porcelain-run-paper-edition';
   for (const link of document.querySelectorAll('a[href^="' + exact + '?"]')) {
     const destination = new URL(link.href);
