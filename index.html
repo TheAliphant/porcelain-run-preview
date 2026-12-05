@@ -1,4 +1,28 @@
 <!doctype html><html lang="en"><head><meta name="robots" content="noindex,nofollow"><meta name="description" content="Play Porcelain Run, an ad-free logic game about getting a fragile vase home."><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<script>
+(() => {
+  if (window.self === window.top) return;
+  const origins = [document.referrer, ...Array.from(window.location.ancestorOrigins || [])];
+  const withdrawn = origins.some(value => {
+    try {
+      const host = new URL(value).hostname;
+      return host === 'slowden.com' || host === 'www.slowden.com';
+    } catch (_) { return false; }
+  });
+  if (!withdrawn) return;
+  document.documentElement.setAttribute('data-slowden-display-withdrawn', '');
+  document.addEventListener('DOMContentLoaded', () => {
+    const notice = document.createElement('p');
+    notice.setAttribute('data-slowden-display-notice', '');
+    notice.textContent = 'Porcelain Run is no longer available to play on SlowDen.';
+    document.body.prepend(notice);
+  });
+})();
+</script>
+<style>
+html[data-slowden-display-withdrawn] body > :not([data-slowden-display-notice]) {display:none!important}
+html[data-slowden-display-withdrawn] [data-slowden-display-notice] {margin:2rem;color:#fff}
+</style>
 <title>Porcelain Run — Handle With Care</title>
 <meta property="og:type" content="website">
 <meta property="og:title" content="Porcelain Run — Handle With Care">
