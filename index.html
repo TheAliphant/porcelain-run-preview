@@ -1,14 +1,14 @@
 <!doctype html><html lang="en"><head><meta name="robots" content="noindex,nofollow"><meta name="description" content="Play Porcelain Run, an ad-free logic game about getting a fragile vase home."><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Porcelain Run — Handle With Care</title><style>
-:root{color-scheme:dark;--ivory:#f9e5c9;--sub:#a4bcbc;--sea:#73c0a4;--bg:#0b191d;--panel:#192c30}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ivory);font-family:system-ui,sans-serif}main{max-width:29rem;margin:auto;padding:1.1rem .9rem 1.7rem}.deck,.hud,.eyebrow{font:600 .71rem ui-monospace,monospace;letter-spacing:.09em;color:var(--sea)}.eyebrow{margin:.2rem 0}h1{font:500 clamp(2.8rem,12vw,4.5rem)/.89 Georgia,serif;letter-spacing:-.08em;margin:.22em 0 .19em}h1 span{font-style:italic;color:var(--sea)}.lead{color:var(--sub);font-size:.88rem;margin:.4rem 0 .65rem;line-height:1.45}.hud{display:flex;justify-content:space-between;gap:.25rem;padding:.6rem .5rem;background:var(--panel);border-radius:7px 7px 0 0}.canvas-frame{padding:.3rem;background:var(--panel);border-radius:0 0 7px 7px}.board{display:block;width:100%;aspect-ratio:1;border-radius:4px}.actions{display:flex;gap:.32rem;flex-wrap:wrap;margin-top:.55rem}button{font:inherit;font-size:.84rem;color:var(--ivory);min-width:43px;min-height:43px;border-radius:7px;padding:.35rem .55rem;background:var(--panel);border:1px solid #355058;cursor:pointer}button:focus-visible{outline:2px solid var(--sea);outline-offset:2px}button:disabled{opacity:.38;cursor:not-allowed}button.brace{background:#415748;color:#ffefd2}#status{font-size:.84rem;color:#ffb989;min-height:1.15rem;margin:.55rem 0}.deck{display:flex;justify-content:space-between;gap:.3rem}details{font-size:.82rem;color:var(--sub);margin-top:.6rem}details p{line-height:1.45}details strong{color:var(--ivory)}
+:root{color-scheme:dark;--ivory:#f9e5c9;--sub:#a4bcbc;--sea:#73c0a4;--bg:#0b191d;--panel:#192c30}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ivory);font-family:system-ui,sans-serif}main{max-width:29rem;margin:auto;padding:1.1rem .9rem 1.7rem}.deck,.hud,.eyebrow{font:600 .71rem ui-monospace,monospace;letter-spacing:.09em;color:var(--sea)}.eyebrow{margin:.2rem 0}h1{font:500 clamp(2.8rem,12vw,4.5rem)/.89 Georgia,serif;letter-spacing:-.08em;margin:.22em 0 .19em}h1 span{font-style:italic;color:var(--sea)}.lead{color:var(--sub);font-size:.88rem;margin:.4rem 0 .65rem;line-height:1.45}.hud{display:flex;justify-content:space-between;gap:.25rem;padding:.6rem .5rem;background:var(--panel);border-radius:7px 7px 0 0}.canvas-frame{padding:.3rem;background:var(--panel);border-radius:0 0 7px 7px}.board{display:block;width:100%;aspect-ratio:1;border-radius:4px}.actions{display:flex;gap:.32rem;flex-wrap:wrap;margin-top:.55rem}button{font:inherit;font-size:.84rem;color:var(--ivory);min-width:43px;min-height:43px;border-radius:7px;padding:.35rem .55rem;background:var(--panel);border:1px solid #355058;cursor:pointer}button:focus-visible{outline:2px solid var(--sea);outline-offset:2px}button:disabled{opacity:.38;cursor:not-allowed}button.brace{background:#415748;color:#ffefd2}#status{font-size:.84rem;color:#ffb989;min-height:1.15rem;margin:.55rem 0}.deck{display:flex;justify-content:space-between;gap:.3rem}details{font-size:.82rem;color:var(--sub);margin-top:.6rem}details p{line-height:1.45}details strong{color:var(--ivory)}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
 @media(max-height:685px){main{max-width:24rem;padding-top:.55rem}h1{font-size:2.8rem}.board{max-width:315px;margin:auto}button{min-height:42px}.lead{margin-bottom:.3rem}}
 </style></head><body><main>
 <div class="eyebrow">FRAGILE FREIGHT SERVICE / <span id="date"></span></div>
 <h1>Porcelain <span>Run.</span></h1>
 <p class="lead">Carry the workshop’s last vase to the depot. A turn without bracing cracks the porcelain. Three cracks and it shatters.</p>
 <div class="hud"><span id="condition"></span><span id="turn"></span><span id="signal"></span></div>
-<div class="canvas-frame"><canvas id="board" class="board" width="300" height="300" role="img" aria-label="WebGL railway board">WebGL canvas required.</canvas></div>
-<div class="actions"><button data-move="up" aria-label="Move up">↑</button><button data-move="left" aria-label="Move left">←</button><button data-move="down" aria-label="Move down">↓</button><button data-move="right" aria-label="Move right">→</button><button class="brace" data-move="wait">Brace</button><button id="undo">Undo</button><button id="reset">Reset</button></div>
+<div class="canvas-frame"><canvas id="board" class="board" width="300" height="300" role="img" aria-label="Railway board" aria-describedby="text-board text-state">WebGL canvas required.</canvas></div>
+<p id="text-board" class="sr-only"></p><p id="text-state" class="sr-only" role="status" aria-atomic="true"></p><div class="actions"><button data-move="up" aria-label="Move up">↑</button><button data-move="left" aria-label="Move left">←</button><button data-move="down" aria-label="Move down">↓</button><button data-move="right" aria-label="Move right">→</button><button class="brace" data-move="wait">Brace</button><button id="undo">Undo</button><button id="reset">Reset</button></div>
 <p id="status" aria-live="polite"></p>
 <aside id="after-solve" hidden style="margin:.55rem 0 .45rem;padding:.68rem .75rem;border-left:2px solid var(--sea);background:var(--panel);font-size:.82rem;">
   <strong>Try a different route on paper.</strong>
@@ -126,12 +126,17 @@ function renderer(canvas){
 
 const $=x=>document.getElementById(x),p=daily(dateId()); let state=initial(),past=[],draw,trail=[];
 $('date').textContent=p.id;$('par').textContent='Intact par '+p.par;
+const cellName=(cell,i)=>i===START?'Workshop start':i===END?'Depot finish':({[-1]:'Blocked',0:'Open track',1:'Sun gate',2:'Moon gate'})[cell];
+$('text-board').textContent='Six rows of six columns, left to right. '+Array.from({length:N},(_,row)=>'Row '+(row+1)+': '+p.grid.slice(row*N,row*N+N).map((cell,col)=>'column '+(col+1)+' '+cellName(cell,row*N+col)).join('; ')+'.').join(' ');
+
 function render(){
  const lost=state.cracks>=3,won=!lost&&state.pos===END;
  if(draw)draw(p.grid,state,trail);
  $('condition').textContent=lost?'SHATTERED':state.cracks===0?'INTACT':state.cracks+' / 3 CRACKS';
  $('turn').textContent='MOVE '+state.turn;$('signal').textContent=(state.turn+1)%2?'NEXT: MOON':'NEXT: SUN';
- $('board').setAttribute('aria-label','Porcelain at row '+(Math.floor(state.pos/6)+1)+', column '+(state.pos%6+1)+'. '+$('condition').textContent);
+ const direction=state.heading===-1?'braced':A[state.heading];
+ const spoken='Porcelain at row '+(Math.floor(state.pos/N)+1)+', column '+(state.pos%N+1)+'. Move '+state.turn+'. '+state.cracks+' of 3 cracks. Heading '+direction+'. Next signal '+((state.turn+1)%2?'Moon':'Sun')+'.'+(lost?' Shattered.':won?' Delivered.':'');
+ if($('text-state').textContent!==spoken)$('text-state').textContent=spoken;
  $('board').dataset.result=lost?'broken':won?'delivered':'running';
  $('after-solve').hidden=!won;$('undo').disabled=!past.length;
  document.querySelectorAll('[data-move]').forEach(b=>b.disabled=lost||won||!draw);
