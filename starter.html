@@ -45,15 +45,18 @@ details{border-top:1px solid var(--border);padding:.75rem 0}summary{cursor:point
   const source = ref.get('utm_source'), medium = ref.get('utm_medium');
   const allowed = (source === 'xander_develops' && medium === 'creator_review') ||
     (source === 'dle_arena' && medium === 'referral');
-  if (!allowed || ref.get('utm_campaign') !== 'porcelain_run_daily') return;
+  const bracePin = source === 'pinterest' && medium === 'organic_social' &&
+    ref.get('utm_campaign') === 'porcelain_run_paper' && ref.get('utm_content') === 'e08_brace_opening';
+  if (!(allowed && ref.get('utm_campaign') === 'porcelain_run_daily') && !bracePin) return;
   const paid = document.querySelector('a[href^="https://tindeth.gumroad.com/l/porcelain-run-paper-edition?"]');
   if (paid) {
     const next = new URL(paid.href);
     next.searchParams.set('utm_source', source);
     next.searchParams.set('utm_medium', medium);
-    next.searchParams.set('utm_content', 'free_print_sample');
+    next.searchParams.set('utm_content', bracePin ? 'e08_brace_opening_free_sample' : 'free_print_sample');
     paid.href = next.href;
   }
+  if (bracePin) return;
   const back = document.querySelector('a[href="./"]');
   if (back) {
     const next = new URL(back.href);
