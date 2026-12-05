@@ -176,4 +176,24 @@ if(draw){
  new ResizeObserver(render).observe($('board'));
 }
 render();
-</script></body></html>
+</script><script>
+(() => {
+  // Carry only specific public campaign labels to the two fixed Paper Edition links.
+  // No cookies, identifiers, external script or tracking requests are added.
+  const ref = new URLSearchParams(location.search);
+  const source = ref.get('utm_source');
+  const medium = ref.get('utm_medium');
+  const allowed =
+    (source === 'xander_develops' && medium === 'creator_review') ||
+    (source === 'dle_arena' && medium === 'referral');
+  if (!allowed || ref.get('utm_campaign') !== 'porcelain_run_daily') return;
+  const exact = 'https://tindeth.gumroad.com/l/porcelain-run-paper-edition';
+  for (const link of document.querySelectorAll('a[href^="' + exact + '?"]')) {
+    const destination = new URL(link.href);
+    destination.searchParams.set('utm_source', source);
+    destination.searchParams.set('utm_medium', medium);
+    link.href = destination.href;
+  }
+})();
+</script>
+</body></html>
