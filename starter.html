@@ -47,7 +47,8 @@ details{border-top:1px solid var(--border);padding:.75rem 0}summary{cursor:point
     ((source === 'dle_arena' || source === 'slowden') && medium === 'referral');
   const bracePin = source === 'pinterest' && medium === 'organic_social' &&
     ref.get('utm_campaign') === 'porcelain_run_paper' && ref.get('utm_content') === 'e08_brace_opening';
-  if (!(allowed && ref.get('utm_campaign') === 'porcelain_run_daily') && !bracePin) return;
+  const playground = source === 'playgroundarcade' && medium === 'community' && ref.get('utm_campaign') === 'e08_playable_daily';
+  if (!(allowed && ref.get('utm_campaign') === 'porcelain_run_daily') && !bracePin && !playground) return;
   const paid = document.querySelector('a[href^="https://tindeth.gumroad.com/l/porcelain-run-paper-edition?"]');
   if (paid) {
     const next = new URL(paid.href);
@@ -62,7 +63,7 @@ details{border-top:1px solid var(--border);padding:.75rem 0}summary{cursor:point
     const next = new URL(back.href);
     next.searchParams.set('utm_source', source);
     next.searchParams.set('utm_medium', medium);
-    next.searchParams.set('utm_campaign', 'porcelain_run_daily');
+    next.searchParams.set('utm_campaign', playground ? 'e08_playable_daily' : 'porcelain_run_daily');
     back.href = next.href;
   }
 })();
