@@ -9,7 +9,11 @@
 <div class="hud"><span id="condition"></span><span id="turn"></span><span id="signal"></span></div>
 <div class="canvas-frame"><canvas id="board" class="board" width="300" height="300" role="img" aria-label="WebGL railway board">WebGL canvas required.</canvas></div>
 <div class="actions"><button data-move="up" aria-label="Move up">↑</button><button data-move="left" aria-label="Move left">←</button><button data-move="down" aria-label="Move down">↓</button><button data-move="right" aria-label="Move right">→</button><button class="brace" data-move="wait">Brace</button><button id="undo">Undo</button><button id="reset">Reset</button></div>
-<p id="status" aria-live="polite"></p><div class="deck"><span id="par"></span><span>NO GLUE. NO SPARES.</span></div>
+<p id="status" aria-live="polite"></p>
+<aside id="after-solve" hidden style="margin:.55rem 0 .45rem;padding:.68rem .75rem;border-left:2px solid var(--sea);background:var(--panel);font-size:.82rem;">
+  <strong>Try a different route on paper.</strong>
+  <a href="https://tindeth.gumroad.com/l/porcelain-run-paper-edition?utm_source=porcelain_run_game&amp;utm_medium=owned&amp;utm_campaign=porcelain_run_paper&amp;utm_content=after_solve" style="color:var(--ivory);text-underline-offset:.18em">See 10 new print puzzles</a>.
+</aside><div class="deck"><span id="par"></span><span>NO GLUE. NO SPARES.</span></div>
 <details><summary>Signals &amp; handling</summary><p>Drive with the arrows. <strong>Brace</strong> (Space) stops safely and flips the signal. Each move flips the signal before crossing a gate. Orange sun and blue moon gates only admit their matching signal. The next signal is shown above the board. The upper-left’s workshop is your start. The green station at the lower-right is the depot. <strong>Brace before changing direction</strong> to avoid damaging your vase. Z undoes a move; R restarts.</p></details>
 <!-- paper-edition-link --><p style="margin: .8rem 0 0; color: var(--sub); font: .76rem system-ui,sans-serif;">Prefer a pencil? <a href="https://tindeth.gumroad.com/l/porcelain-run-paper-edition?utm_source=porcelain_run_game&amp;utm_medium=owned&amp;utm_campaign=porcelain_run_paper&amp;utm_content=game_footer" style="color:var(--ivory);text-underline-offset:.18em">See the optional paper edition</a>, or <a href="./starter.html" style="color:var(--ivory);text-underline-offset:.18em">print a free puzzle first</a>. The daily game stays free.</p>
 </main><script>const N=6, START=0, END=35, A=['up','right','down','left','wait'], D=[-6,1,6,-1];
@@ -128,7 +132,8 @@ function render(){
  $('condition').textContent=lost?'SHATTERED':state.cracks===0?'INTACT':state.cracks+' / 3 CRACKS';
  $('turn').textContent='MOVE '+state.turn;$('signal').textContent=(state.turn+1)%2?'NEXT: MOON':'NEXT: SUN';
  $('board').setAttribute('aria-label','Porcelain at row '+(Math.floor(state.pos/6)+1)+', column '+(state.pos%6+1)+'. '+$('condition').textContent);
- $('board').dataset.result=lost?'broken':won?'delivered':'running';$('undo').disabled=!past.length;
+ $('board').dataset.result=lost?'broken':won?'delivered':'running';
+ $('after-solve').hidden=!won;$('undo').disabled=!past.length;
  document.querySelectorAll('[data-move]').forEach(b=>b.disabled=lost||won||!draw);
  if(lost)$('status').textContent='The vase shattered. Undo or start again.';
  if(won)$('status').textContent=state.cracks===0?'Delivered intact. A perfect landing.':'Delivered. Handle with more care next time.';
