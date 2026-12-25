@@ -50,7 +50,7 @@ html[data-slowden-display-withdrawn] [data-slowden-display-notice] {margin:2rem;
   <strong>Try a different route on paper.</strong>
   <a target="_blank" rel="noopener" href="https://tindeth.gumroad.com/l/porcelain-run-paper-edition?utm_source=porcelain_run_game&amp;utm_medium=owned&amp;utm_campaign=porcelain_run_paper&amp;utm_content=after_solve" style="color:var(--ivory);text-underline-offset:.18em">See 10 new print puzzles</a>.
   <div class="share-result">
-    <button type="button" id="share-result">Copy today’s result</button>
+    <button type="button" id="share-result">Copy result &amp; challenge a friend</button>
     <textarea id="share-text" aria-label="Your result to copy" readonly hidden></textarea>
     <p id="share-feedback" role="status"></p>
   </div>
@@ -167,6 +167,9 @@ function renderer(canvas){
 
 const $=x=>document.getElementById(x),p=daily(dateId()); let state=initial(),past=[],draw,trail=[];
 $('date').textContent=p.id;$('par').textContent='Intact par '+p.par;
+if(location.hash==='#challenge'){
+ document.querySelector('.lead').textContent='Your challenge today: deliver the vase in '+p.par+' moves without a crack. Brace before you turn. Each move flips the gates.';
+}
 const cellName=(cell,i)=>i===START?'Workshop start':i===END?'Depot finish':({[-1]:'Blocked',0:'Open track',1:'Sun gate',2:'Moon gate'})[cell];
 $('text-board').textContent='Six rows of six columns, left to right. '+Array.from({length:N},(_,row)=>'Row '+(row+1)+': '+p.grid.slice(row*N,row*N+N).map((cell,col)=>'column '+(col+1)+' '+cellName(cell,row*N+col)).join('; ')+'.').join(' ');
 
@@ -187,16 +190,16 @@ function render(){
 }
 $('share-result').addEventListener('click',async()=>{
  if(state.pos!==END||state.cracks>=3)return;
- const value='Porcelain Run · '+p.id+'\n'+(state.cracks===0?'Delivered intact':('Delivered with '+state.cracks+(state.cracks===1?' crack':' cracks')))+' · '+state.turn+' moves (intact par '+p.par+')\nhttps://thealiphant.github.io/porcelain-run-preview/';
+ const value='Porcelain Run · '+p.id+'\n'+(state.cracks===0?'Delivered intact':('Delivered with '+state.cracks+(state.cracks===1?' crack':' cracks')))+' · '+state.turn+' moves (intact par '+p.par+')\nCan you match today’s par without a crack?\nhttps://thealiphant.github.io/porcelain-run-preview/#challenge';
  const snapshot=state;
  try{
   await navigator.clipboard.writeText(value);
   if(state!==snapshot)return;
-  $('share-text').hidden=true;$('share-text').value='';$('share-feedback').textContent='Result copied. No spoilers.';
+  $('share-text').hidden=true;$('share-text').value='';$('share-feedback').textContent='Challenge copied. No spoilers.';
  }catch{
   if(state!==snapshot)return;
   const field=$('share-text');field.value=value;field.hidden=false;field.focus();field.select();
-  $('share-feedback').textContent='Select and copy this result.';
+  $('share-feedback').textContent='Select and copy the challenge.';
  }
 });
 function act(a){
@@ -229,12 +232,19 @@ render();
   let source = ref.get('utm_source');
   let medium = ref.get('utm_medium');
   let campaign = ref.get('utm_campaign');
-  // A catalogue that links without query parameters still gets a fixed public
-  // label. Origin only; never copy a referrer path, ID or query from the browser.
-  if (!source && !medium && !campaign && document.referrer) {
+  // Only fixed, public channel names. Never forward player data or arbitrary URLs.
+  if (location.hash === '#challenge') {
+    source = 'friend_challenge';
+    medium = 'referral';
+    campaign = 'porcelain_run_daily';
+  } else if (source === 'relaydle' && (!medium || medium === 'referral') && !campaign) {
+    medium = 'referral';
+    campaign = 'porcelain_run_daily';
+  } else if (!source && !medium && !campaign && document.referrer) {
     try {
-      if (new URL(document.referrer).origin === 'https://slowden.com') {
-        source = 'slowden';
+      const origin = new URL(document.referrer).origin;
+      if (origin === 'https://slowden.com' || origin === 'https://relaydle.com') {
+        source = origin === 'https://relaydle.com' ? 'relaydle' : 'slowden';
         medium = 'referral';
         campaign = 'porcelain_run_daily';
       }
@@ -242,7 +252,7 @@ render();
   }
   const allowed =
     (source === 'xander_develops' && medium === 'creator_review') ||
-    ((source === 'dle_arena' || source === 'slowden') && medium === 'referral');
+    (['dle_arena', 'slowden', 'relaydle', 'friend_challenge'].includes(source) && medium === 'referral');
   const playground = source === 'playgroundarcade' && medium === 'community' && campaign === 'e08_playable_daily';
   if (!(allowed && campaign === 'porcelain_run_daily') && !playground) return;
   // Keep the existing public referral through the optional free sample.
