@@ -1,0 +1,73 @@
+Porcelain Run — recorded browser regression, 2026-12-26
+Environment: headless Chrome 159.0.8154.113 on Mac, Node v26.4.0, Puppeteer 25.10.0.
+Source baseline: main @ 2597f7f43fc8991dd1702c3cebe1268d94b76115
+Baseline index.html blob: 540253212844c60fb483f0758329f1f4ee35fdc8
+Fixed index.html blob: 719e39e4419bf3d70297cdd75b16a09e58cd412f
+Unchanged starter.html blob: bcd9991c9bfebbb317eddd54bd408cc6f97177aa
+Suite blob: 7568321db28318a92b9a64a4461141a5106822c6
+Command: GAME_ROOT=/path/to/baseline node --test tests/challenge.test.cjs (exit 1)
+Command: node --test tests/challenge.test.cjs (exit 0)
+Chrome served game and starter over loopback; external page requests blocked.
+Clipboard accepted/rejected with a controlled stub, not the OS clipboard.
+Referrer-only tests use controlled synthetic referrers with an explicit
+referrer policy on local HTTP; no catalogue or Gumroad access/purchase.
+Below: actual Node test runner output, local temporary paths removed.
+
+---BASELINE---
+Browser: Chrome/159.0.8154.113
+✔ ordinary UTC daily puzzles retain exact baseline grids and pars (1925.81825ms)
+✖ share from 25 December and open from 26/27 December: exact same board, including clipboard fallback (627.077958ms)
+✖ dated 26 and 27 December plus leap day resolve regardless of receiver date (264.916666ms)
+✖ resharing historical board uses its date, and copy/undo/reset behavior is retained (294.448792ms)
+✖ fragment-only navigation, Back and Forward replace the board (4407.363417ms)
+✖ legacy fragment keeps referral but clearly falls back to current UTC date (193.047417ms)
+✖ invalid and unrelated fragments do not select a board or fake a friend referral (232.757167ms)
+✖ friend attribution survives free sample; date and arbitrary IDs do not leak, back returns to daily (199.879042ms)
+✔ Xander attribution through both purchase links and free sample (315.13175ms)
+✔ DLE Arena attribution through both purchase links and free sample (305.311708ms)
+✔ SlowDen explicit attribution through both purchase links and free sample (329.113875ms)
+✔ SlowDen referrer attribution through both purchase links and free sample (352.716042ms)
+✔ Relaydle explicit attribution through both purchase links and free sample (363.277ms)
+✔ Relaydle short attribution through both purchase links and free sample (355.749167ms)
+✔ Relaydle referrer attribution through both purchase links and free sample (394.065833ms)
+✔ Playground Arcade attribution through both purchase links and free sample (350.063791ms)
+✔ Friend explicit attribution through both purchase links and free sample (314.688917ms)
+✔ Pinterest free sample attribution stays unchanged (283.071042ms)
+✔ unapproved sources are not forwarded; default sample and purchase links remain (356.499125ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 12
+ℹ fail 7
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12530.271291
+---FIXED---
+Browser: Chrome/159.0.8154.113
+✔ ordinary UTC daily puzzles retain exact baseline grids and pars (2402.954959ms)
+✔ share from 25 December and open from 26/27 December: exact same board, including clipboard fallback (1450.5205ms)
+✔ dated 26 and 27 December plus leap day resolve regardless of receiver date (919.004625ms)
+✔ resharing historical board uses its date, and copy/undo/reset behavior is retained (720.699333ms)
+✔ fragment-only navigation, Back and Forward replace the board (896.79625ms)
+✔ legacy fragment keeps referral but clearly falls back to current UTC date (237.968042ms)
+✔ invalid and unrelated fragments do not select a board or fake a friend referral (580.925959ms)
+✔ friend attribution survives free sample; date and arbitrary IDs do not leak, back returns to daily (420.881291ms)
+✔ Xander attribution through both purchase links and free sample (310.885ms)
+✔ DLE Arena attribution through both purchase links and free sample (298.288125ms)
+✔ SlowDen explicit attribution through both purchase links and free sample (371.065375ms)
+✔ SlowDen referrer attribution through both purchase links and free sample (399.482042ms)
+✔ Relaydle explicit attribution through both purchase links and free sample (318.798833ms)
+✔ Relaydle short attribution through both purchase links and free sample (310.3955ms)
+✔ Relaydle referrer attribution through both purchase links and free sample (304.729625ms)
+✔ Playground Arcade attribution through both purchase links and free sample (297.634375ms)
+✔ Friend explicit attribution through both purchase links and free sample (315.881417ms)
+✔ Pinterest free sample attribution stays unchanged (287.627416ms)
+✔ unapproved sources are not forwarded; default sample and purchase links remain (365.771875ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12326.918583

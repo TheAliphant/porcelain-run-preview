@@ -42,6 +42,7 @@ html[data-slowden-display-withdrawn] [data-slowden-display-notice] {margin:2rem;
 <div class="eyebrow">FRAGILE FREIGHT SERVICE / <span id="date"></span></div>
 <h1>Porcelain <span>Run.</span></h1>
 <p class="lead">Carry the workshop’s last vase to the depot. A turn without bracing cracks the porcelain. Three cracks and it shatters.</p>
+<p id="daily-return" class="lead" hidden><a href="./" style="color:var(--ivory);text-underline-offset:.18em">Play today’s daily puzzle</a></p>
 <div class="hud"><span id="condition"></span><span id="turn"></span><span id="signal"></span></div>
 <div class="canvas-frame"><canvas id="board" class="board" width="300" height="300" role="img" aria-label="Railway board" aria-describedby="text-board text-state">WebGL canvas required.</canvas></div>
 <p id="text-board" class="sr-only"></p><p id="text-state" class="sr-only" role="status" aria-atomic="true"></p><div class="actions"><button data-move="up" aria-label="Move up">↑</button><button data-move="left" aria-label="Move left">←</button><button data-move="down" aria-label="Move down">↓</button><button data-move="right" aria-label="Move right">→</button><button class="brace" data-move="wait">Brace</button><button id="undo">Undo</button><button id="reset">Reset</button></div>
@@ -97,6 +98,16 @@ function daily(id){
  throw new Error('No qualified puzzle');
 }
 function dateId(d=new Date()){return d.toISOString().slice(0,10);}
+// The public UTC puzzle ID is the only data in a dated challenge fragment.
+function challengeFromHash(hash){
+ if(hash==='#challenge')return {kind:'legacy'};
+ if(!hash.startsWith('#challenge='))return {kind:'none'};
+ const id=hash.slice('#challenge='.length);
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(id))return {kind:'invalid'};
+ const date=new Date(id+'T00:00:00.000Z');
+ if(!Number.isFinite(date.getTime())||dateId(date)!==id)return {kind:'invalid'};
+ return {kind:'dated',id};
+}
 
 function setup(canvas){
  const gl=canvas.getContext('webgl',{alpha:false,antialias:true});
@@ -165,11 +176,21 @@ function renderer(canvas){
  };
 }
 
-const $=x=>document.getElementById(x),p=daily(dateId()); let state=initial(),past=[],draw,trail=[];
+const $=x=>document.getElementById(x), challengeHash=location.hash,
+ challenge=challengeFromHash(challengeHash), p=daily(challenge.id||dateId()); let state=initial(),past=[],draw,trail=[];
 $('date').textContent=p.id;$('par').textContent='Intact par '+p.par;
-if(location.hash==='#challenge'){
- document.querySelector('.lead').textContent='Your challenge today: deliver the vase in '+p.par+' moves without a crack. Brace before you turn. Each move flips the gates.';
+if(challenge.kind!=='none'){
+ const lead=document.querySelector('.lead');
+ const target='Deliver the vase in '+p.par+' moves without a crack. Brace before you turn. Each move flips the gates.';
+ if(challenge.kind==='dated')lead.textContent='Your challenge for '+p.id+': '+target;
+ else if(challenge.kind==='legacy')lead.textContent='This older challenge has no date. Playing today’s puzzle instead. '+target;
+ else lead.textContent='This challenge date is invalid. Playing today’s puzzle instead. '+target;
+ $('daily-return').hidden=false;
 }
+// Fragment-only navigation (including Back/Forward) must also switch boards.
+window.addEventListener('hashchange',()=>{
+ if(location.hash!==challengeHash&&(challenge.kind!=='none'||challengeFromHash(location.hash).kind!=='none'))location.reload();
+});
 const cellName=(cell,i)=>i===START?'Workshop start':i===END?'Depot finish':({[-1]:'Blocked',0:'Open track',1:'Sun gate',2:'Moon gate'})[cell];
 $('text-board').textContent='Six rows of six columns, left to right. '+Array.from({length:N},(_,row)=>'Row '+(row+1)+': '+p.grid.slice(row*N,row*N+N).map((cell,col)=>'column '+(col+1)+' '+cellName(cell,row*N+col)).join('; ')+'.').join(' ');
 
@@ -190,7 +211,7 @@ function render(){
 }
 $('share-result').addEventListener('click',async()=>{
  if(state.pos!==END||state.cracks>=3)return;
- const value='Porcelain Run · '+p.id+'\n'+(state.cracks===0?'Delivered intact':('Delivered with '+state.cracks+(state.cracks===1?' crack':' cracks')))+' · '+state.turn+' moves (intact par '+p.par+')\nCan you match today’s par without a crack?\nhttps://thealiphant.github.io/porcelain-run-preview/#challenge';
+ const value='Porcelain Run · '+p.id+'\n'+(state.cracks===0?'Delivered intact':('Delivered with '+state.cracks+(state.cracks===1?' crack':' cracks')))+' · '+state.turn+' moves (intact par '+p.par+')\nCan you match this board’s par without a crack?\nhttps://thealiphant.github.io/porcelain-run-preview/#challenge='+p.id;
  const snapshot=state;
  try{
   await navigator.clipboard.writeText(value);
@@ -233,7 +254,7 @@ render();
   let medium = ref.get('utm_medium');
   let campaign = ref.get('utm_campaign');
   // Only fixed, public channel names. Never forward player data or arbitrary URLs.
-  if (location.hash === '#challenge') {
+  if (challenge.kind === 'dated' || challenge.kind === 'legacy') {
     source = 'friend_challenge';
     medium = 'referral';
     campaign = 'porcelain_run_daily';
@@ -263,6 +284,16 @@ render();
     next.searchParams.set('utm_medium', medium);
     next.searchParams.set('utm_campaign', playground ? 'e08_playable_daily' : 'porcelain_run_daily');
     sample.href = next.href;
+  }
+  // Exiting a challenge returns to the current daily board with the same public
+  // channel labels, not the challenge date or any other incoming parameters.
+  const dailyReturn = document.querySelector('#daily-return a');
+  if (dailyReturn && challenge.kind !== 'none') {
+    const next = new URL(dailyReturn.href);
+    next.searchParams.set('utm_source', source);
+    next.searchParams.set('utm_medium', medium);
+    next.searchParams.set('utm_campaign', playground ? 'e08_playable_daily' : 'porcelain_run_daily');
+    dailyReturn.href = next.href;
   }
   const exact = 'https://tindeth.gumroad.com/l/porcelain-run-paper-edition';
   for (const link of document.querySelectorAll('a[href^="' + exact + '?"]')) {
