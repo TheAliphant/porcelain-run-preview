@@ -296,7 +296,7 @@ render();
       const publicOrigins = new Map([
         ['https://slowden.com','slowden'], ['https://relaydle.com','relaydle'],
         ['https://dles.gg','dles_gg'], ['https://dledirectory.com','dle_directory'],
-        ['https://mydailydle.com','mydailydle'], ['https://krillionverse.com','krillionverse']
+        ['https://mydailydle.com','mydailydle'], ['https://krillionverse.com','krillionverse'], ['https://qorble.com','qorble']
       ]);
       if (publicOrigins.has(origin)) {
         source = publicOrigins.get(origin);
@@ -307,7 +307,7 @@ render();
   }
   const allowed =
     (source === 'xander_develops' && medium === 'creator_review') ||
-    (['dle_arena', 'slowden', 'relaydle', 'friend_challenge', 'dles_gg', 'dle_directory', 'mydailydle', 'krillionverse'].includes(source) && medium === 'referral');
+    (['dle_arena', 'slowden', 'relaydle', 'friend_challenge', 'dles_gg', 'dle_directory', 'mydailydle', 'krillionverse', 'qorble'].includes(source) && medium === 'referral');
   const playground = source === 'playgroundarcade' && medium === 'community' && campaign === 'e08_playable_daily';
   if (!(allowed && campaign === 'porcelain_run_daily') && !playground) return;
   // Keep the existing public referral through the optional free sample.
