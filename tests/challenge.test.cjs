@@ -288,7 +288,7 @@ test('native share cancellation is quiet and a real failure falls back to clipbo
   else {await new Promise(r=>setTimeout(r,100));assert.equal(await page.evaluate(()=>window.copiedResults.length),0);}
  }
 });
-for(const [host,source] of [['dles.gg','dles_gg'],['dledirectory.com','dle_directory'],['mydailydle.com','mydailydle'],['krillionverse.com','krillionverse']]){
+for(const [host,source] of [['dles.gg','dles_gg'],['dledirectory.com','dle_directory'],['mydailydle.com','mydailydle'],['krillionverse.com','krillionverse'],['qorble.com','qorble']]){
  test(source+' referral through free sample without forwarding path or IDs',async t=>{
   const page=await pageFor(t);
   await page.goto(base,{referer:'https://'+host+'/private?email=secret',referrerPolicy:'unsafe-url'});
