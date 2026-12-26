@@ -1,37 +1,38 @@
 Browser: Chrome/159.0.8154.113 | source: /private/tmp/porcelain-growth-20261226
-✔ ordinary UTC daily puzzles retain exact baseline grids and pars (1060.967041ms)
-✔ share from 25 December and open from 26/27 December: exact same board, including clipboard fallback (511.185166ms)
-✔ dated 26 and 27 December plus leap day resolve regardless of receiver date (299.560333ms)
-✔ resharing historical board uses its date, and copy/undo/reset behavior is retained (392.33425ms)
-✔ fragment-only navigation, Back and Forward replace the board (181.657917ms)
-✔ legacy fragment keeps referral but clearly falls back to current UTC date (56.561291ms)
-✔ invalid and unrelated fragments do not select a board or fake a friend referral (159.226209ms)
-✔ friend attribution survives free sample; date and arbitrary IDs do not leak, back returns to daily (114.361958ms)
-✔ Xander attribution through both purchase links and free sample (74.660458ms)
-✔ DLE Arena attribution through both purchase links and free sample (80.0545ms)
-✔ SlowDen explicit attribution through both purchase links and free sample (76.53125ms)
-✔ SlowDen referrer attribution through both purchase links and free sample (73.748459ms)
-✔ Relaydle explicit attribution through both purchase links and free sample (78.769375ms)
-✔ Relaydle short attribution through both purchase links and free sample (72.513458ms)
-✔ Relaydle referrer attribution through both purchase links and free sample (76.411958ms)
-✔ Playground Arcade attribution through both purchase links and free sample (73.8995ms)
-✔ Friend explicit attribution through both purchase links and free sample (75.169916ms)
-✔ Pinterest free sample attribution stays unchanged (58.131333ms)
-✔ unapproved sources are not forwarded; default sample and purchase links remain (77.354167ms)
-✔ invite before solving: uses exact historical board and exposes no result or private query (327.104125ms)
-✔ native share before and after solve passes only canonical dated URL, no identifiers (344.344291ms)
-✔ native share cancellation is quiet and a real failure falls back to clipboard (252.007208ms)
-✔ dles_gg referral through free sample without forwarding path or IDs (75.303125ms)
-✔ dle_directory referral through free sample without forwarding path or IDs (74.970667ms)
-✔ mydailydle referral through free sample without forwarding path or IDs (76.825791ms)
-✔ krillionverse referral through free sample without forwarding path or IDs (71.111958ms)
-ℹ tests 26
+✔ ordinary UTC daily puzzles retain exact baseline grids and pars (510.132916ms)
+✔ share from 25 December and open from 26/27 December: exact same board, including clipboard fallback (446.722208ms)
+✔ dated 26 and 27 December plus leap day resolve regardless of receiver date (164.072458ms)
+✔ resharing historical board uses its date, and copy/undo/reset behavior is retained (362.97275ms)
+✔ fragment-only navigation, Back and Forward replace the board (201.119ms)
+✔ legacy fragment keeps referral but clearly falls back to current UTC date (57.125791ms)
+✔ invalid and unrelated fragments do not select a board or fake a friend referral (164.36575ms)
+✔ friend attribution survives free sample; date and arbitrary IDs do not leak, back returns to daily (123.118709ms)
+✔ Xander attribution through both purchase links and free sample (76.701834ms)
+✔ DLE Arena attribution through both purchase links and free sample (74.75625ms)
+✔ SlowDen explicit attribution through both purchase links and free sample (87.598625ms)
+✔ SlowDen referrer attribution through both purchase links and free sample (70.84925ms)
+✔ Relaydle explicit attribution through both purchase links and free sample (79.914708ms)
+✔ Relaydle short attribution through both purchase links and free sample (78.832417ms)
+✔ Relaydle referrer attribution through both purchase links and free sample (74.933958ms)
+✔ Playground Arcade attribution through both purchase links and free sample (76.008459ms)
+✔ Friend explicit attribution through both purchase links and free sample (71.969667ms)
+✔ Pinterest free sample attribution stays unchanged (60.887959ms)
+✔ unapproved sources are not forwarded; default sample and purchase links remain (75.788708ms)
+✔ invite before solving: uses exact historical board and exposes no result or private query (329.784791ms)
+✔ native share before and after solve passes only canonical dated URL, no identifiers (346.101375ms)
+✔ native share cancellation is quiet and a real failure falls back to clipboard (267.890625ms)
+✔ dles_gg referral through free sample without forwarding path or IDs (76.263125ms)
+✔ dle_directory referral through free sample without forwarding path or IDs (73.110041ms)
+✔ mydailydle referral through free sample without forwarding path or IDs (76.813375ms)
+✔ krillionverse referral through free sample without forwarding path or IDs (70.781291ms)
+✔ qorble referral through free sample without forwarding path or IDs (71.36475ms)
+ℹ tests 27
 ℹ suites 0
-ℹ pass 26
+ℹ pass 27
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 5143.0355
+ℹ duration_ms 4447.914625
 
 Executed locally on the authorized Mac with Chrome 159 and Node 26; Web Share API behaviors mocked in Chrome, not yet tested on an actual mobile OS. No network requests or purchases in test suite; main not changed.
