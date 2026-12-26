@@ -35,7 +35,7 @@ before(async()=>{
  console.log('Browser:',await browser.version(),'| source:',root);
 });
 after(async()=>{if(browser)await browser.close();if(server)await new Promise(resolve=>server.close(resolve));});
-async function pageFor(t,{now='2026-12-27T12:00:00Z',zone='UTC',clipboard='reject'}={}){
+async function pageFor(t,{now='2026-12-27T12:00:00Z',zone='UTC',clipboard='reject',nativeShare='absent'}={}){
  const page=await browser.newPage();
  t.after(()=>page.close());
  page.setDefaultTimeout(4000);
@@ -47,7 +47,7 @@ async function pageFor(t,{now='2026-12-27T12:00:00Z',zone='UTC',clipboard='rejec
   else {external.push(req.url());req.abort();}
  });
  await page.emulateTimezone(zone);
- await page.evaluateOnNewDocument(({now,clipboard})=>{
+ await page.evaluateOnNewDocument(({now,clipboard,nativeShare})=>{
   const RealDate=Date, ms=RealDate.parse(now);
   // Freeze the wall clock, not explicit date construction or ISO parsing.
   class FixedDate extends RealDate {
@@ -56,10 +56,16 @@ async function pageFor(t,{now='2026-12-27T12:00:00Z',zone='UTC',clipboard='rejec
   }
   window.Date=FixedDate;
   window.copiedResults=[];
+  window.nativeShares=[];
+  Object.defineProperty(navigator,'share',{configurable:true,value:nativeShare==='absent'?undefined:async payload=>{
+   window.nativeShares.push(payload);
+   if(nativeShare==='cancel')throw new DOMException('Cancelled','AbortError');
+   if(nativeShare==='reject')throw new Error('Share unavailable');
+  }});
   Object.defineProperty(navigator,'clipboard',{configurable:true,value:{
    async writeText(value){if(clipboard==='reject')throw new Error('Clipboard denied');window.copiedResults.push(value);}
   }});
- },{now,clipboard});
+ },{now,clipboard,nativeShare});
  t.after(()=>{assert.deepEqual(errors,[],'no page script errors');assert.deepEqual(external,[],'no external requests');});
  return page;
 }
@@ -245,3 +251,48 @@ test('unapproved sources are not forwarded; default sample and purchase links re
  await page.goto(sample+'?utm_source=private&utm_medium=referral&utm_campaign=porcelain_run_daily');
  await assertSample(page,'free_print_sample','product_sample',null,null);
 });
+
+test('invite before solving: uses exact historical board and exposes no result or private query',async t=>{
+ const page=await pageFor(t);
+ await page.goto(base+'?id=private#challenge=2026-12-25');
+ await page.click('#invite');
+ await page.waitForFunction(()=>!document.getElementById('invite-text').hidden);
+ const text=await page.$eval('#invite-text',e=>e.value);
+ assert.equal(text.split('\n').at(-1),live+'#challenge=2026-12-25');
+ assert.doesNotMatch(text,/private|Delivered|moves/);
+ await solveBoard(page);
+ assert.equal(await page.$eval('#invite-friend',e=>e.hidden),true);
+});
+test('native share before and after solve passes only canonical dated URL, no identifiers',async t=>{
+ const page=await pageFor(t,{nativeShare:'accept',clipboard:'accept'});
+ await page.goto(base+'?id=private#challenge=2026-12-25');
+ await page.click('#invite');
+ await page.waitForFunction(()=>window.nativeShares.length===1);
+ await solveBoard(page);
+ await page.click('#share-result');
+ await page.waitForFunction(()=>window.nativeShares.length===2);
+ const share=await page.evaluate(()=>({native:window.nativeShares,copied:window.copiedResults}));
+ assert.equal(share.copied.length,0);
+ for(const payload of share.native){
+  assert.equal(payload.url,live+'#challenge=2026-12-25');
+  assert.doesNotMatch(JSON.stringify(payload),/private/);
+ }
+ assert.match(share.native[1].text,/Delivered intact · 15 moves/);
+});
+test('native share cancellation is quiet and a real failure falls back to clipboard',async t=>{
+ for(const nativeShare of ['cancel','reject']){
+  const page=await pageFor(t,{nativeShare,clipboard:'accept'});
+  await page.goto(base);await page.click('#invite');
+  await page.waitForFunction(()=>window.nativeShares.length===1);
+  if(nativeShare==='reject')await page.waitForFunction(()=>window.copiedResults.length===1);
+  else {await new Promise(r=>setTimeout(r,100));assert.equal(await page.evaluate(()=>window.copiedResults.length),0);}
+ }
+});
+for(const [host,source] of [['dles.gg','dles_gg'],['dledirectory.com','dle_directory'],['mydailydle.com','mydailydle'],['krillionverse.com','krillionverse'],['qorble.com','qorble']]){
+ test(source+' referral through free sample without forwarding path or IDs',async t=>{
+  const page=await pageFor(t);
+  await page.goto(base,{referer:'https://'+host+'/private?email=secret',referrerPolicy:'unsafe-url'});
+  const sample=await assertGameLinks(page,source,'referral',dailyCampaign);
+  await page.goto(sample);await assertSample(page,source,'referral',dailyCampaign);
+ });
+}
