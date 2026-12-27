@@ -1,0 +1,52 @@
+Wordleverse attribution regression (27 Dec 2026)
+Base commit: de9cb16879e5bdae2893d7b73f7c8a60dc888732
+Before fix: 37 tests, 30 passed, 7 failed (six Wordleverse landing cases plus direct sample).
+After fix:
+Browser: Chrome/159.0.8154.113 | source: isolated local checkout
+✔ ordinary UTC daily puzzles retain exact baseline grids and pars (505.360791ms)
+✔ share from 25 December and open from 26/27 December: exact same board, including clipboard fallback (452.293625ms)
+✔ dated 26 and 27 December plus leap day resolve regardless of receiver date (180.30775ms)
+✔ resharing historical board uses its date, and copy/undo/reset behavior is retained (350.871625ms)
+✔ fragment-only navigation, Back and Forward replace the board (234.722209ms)
+✔ legacy fragment keeps referral but clearly falls back to current UTC date (59.330583ms)
+✔ invalid and unrelated fragments do not select a board or fake a friend referral (153.991667ms)
+✔ friend attribution survives free sample; date and arbitrary IDs do not leak, back returns to daily (116.126375ms)
+✔ Xander attribution through both purchase links and free sample (71.136542ms)
+✔ DLE Arena attribution through both purchase links and free sample (72.369167ms)
+✔ SlowDen explicit attribution through both purchase links and free sample (75.724584ms)
+✔ SlowDen referrer attribution through both purchase links and free sample (78.117208ms)
+✔ Relaydle explicit attribution through both purchase links and free sample (76.220833ms)
+✔ Relaydle short attribution through both purchase links and free sample (73.021042ms)
+✔ Relaydle referrer attribution through both purchase links and free sample (72.077541ms)
+✔ Playground Arcade attribution through both purchase links and free sample (75.323792ms)
+✔ Friend explicit attribution through both purchase links and free sample (74.303542ms)
+✔ Pinterest free sample attribution stays unchanged (56.917417ms)
+✔ unapproved sources are not forwarded; default sample and purchase links remain (77.047292ms)
+✔ invite before solving: uses exact historical board and exposes no result or private query (319.4415ms)
+✔ native share before and after solve passes only canonical dated URL, no identifiers (347.710959ms)
+✔ native share cancellation is quiet and a real failure falls back to clipboard (266.8935ms)
+✔ dles_gg referral through free sample without forwarding path or IDs (74.988167ms)
+✔ dle_directory referral through free sample without forwarding path or IDs (73.943875ms)
+✔ mydailydle referral through free sample without forwarding path or IDs (74.852875ms)
+✔ krillionverse referral through free sample without forwarding path or IDs (75.364792ms)
+✔ qorble referral through free sample without forwarding path or IDs (78.366667ms)
+✔ Wordleverse / Qorble: full UTM maps to ONE channel through game, sample, purchase and back (473.545125ms)
+✔ Wordleverse / Qorble: source only maps to ONE channel through game, sample, purchase and back (126.205875ms)
+✔ Wordleverse / Qorble: missing medium maps to ONE channel through game, sample, purchase and back (114.234917ms)
+✔ Wordleverse / Qorble: missing campaign maps to ONE channel through game, sample, purchase and back (108.914667ms)
+✔ Wordleverse / Qorble: referrer only maps to ONE channel through game, sample, purchase and back (109.957958ms)
+✔ Wordleverse / Qorble: source and referrer maps to ONE channel through game, sample, purchase and back (115.249708ms)
+✔ Wordleverse / Qorble: canonical Qorble maps to ONE channel through game, sample, purchase and back (117.061917ms)
+✔ Wordleverse direct sample: full and short aliases plus exact catalogue referrer map to Qorble (135.563708ms)
+✔ Wordleverse rejects wrong campaign, wrong medium and lookalike sources/referrers (157.653042ms)
+✔ dated friend challenge takes precedence over Wordleverse and shares only its public date (93.287834ms)
+ℹ tests 37
+ℹ suites 0
+ℹ pass 37
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5966.771083
+
+Executed on macOS with Node 26.4.0 and headless Chrome; all external page requests blocked. Gumroad URLs inspected, not visited; no transactions. Native share mocked. No production changes.

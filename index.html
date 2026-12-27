@@ -287,6 +287,12 @@ render();
     source = 'friend_challenge';
     medium = 'referral';
     campaign = 'porcelain_run_daily';
+  } else if (source === 'wordleverse.net' &&
+      (!medium || medium === 'referral') && (!campaign || campaign === 'porcelain_run_daily')) {
+    // Wordleverse is the existing Qorble catalogue, not another channel.
+    source = 'qorble';
+    medium = 'referral';
+    campaign = 'porcelain_run_daily';
   } else if (source === 'relaydle' && (!medium || medium === 'referral') && !campaign) {
     medium = 'referral';
     campaign = 'porcelain_run_daily';
@@ -296,7 +302,8 @@ render();
       const publicOrigins = new Map([
         ['https://slowden.com','slowden'], ['https://relaydle.com','relaydle'],
         ['https://dles.gg','dles_gg'], ['https://dledirectory.com','dle_directory'],
-        ['https://mydailydle.com','mydailydle'], ['https://krillionverse.com','krillionverse'], ['https://qorble.com','qorble']
+        ['https://mydailydle.com','mydailydle'], ['https://krillionverse.com','krillionverse'], ['https://qorble.com','qorble'],
+        ['https://wordleverse.net','qorble']
       ]);
       if (publicOrigins.has(origin)) {
         source = publicOrigins.get(origin);

@@ -42,13 +42,29 @@ details{border-top:1px solid var(--border);padding:.75rem 0}summary{cursor:point
 (() => {
   // Preserve only existing, non-identifying public discovery labels.
   const ref = new URLSearchParams(location.search);
-  const source = ref.get('utm_source'), medium = ref.get('utm_medium');
+  let source = ref.get('utm_source'), medium = ref.get('utm_medium');
+  let campaign = ref.get('utm_campaign');
+  // The two catalogue names share one canonical, non-identifying source.
+  if (source === 'wordleverse.net' &&
+      (!medium || medium === 'referral') && (!campaign || campaign === 'porcelain_run_daily')) {
+    source = 'qorble';
+    medium = 'referral';
+    campaign = 'porcelain_run_daily';
+  } else if (!source && !medium && !campaign && document.referrer) {
+    try {
+      if (['https://qorble.com', 'https://wordleverse.net'].includes(new URL(document.referrer).origin)) {
+        source = 'qorble';
+        medium = 'referral';
+        campaign = 'porcelain_run_daily';
+      }
+    } catch {}
+  }
   const allowed = (source === 'xander_develops' && medium === 'creator_review') ||
     (['dle_arena', 'slowden', 'relaydle', 'friend_challenge', 'dles_gg', 'dle_directory', 'mydailydle', 'krillionverse', 'qorble'].includes(source) && medium === 'referral');
   const bracePin = source === 'pinterest' && medium === 'organic_social' &&
-    ref.get('utm_campaign') === 'porcelain_run_paper' && ref.get('utm_content') === 'e08_brace_opening';
-  const playground = source === 'playgroundarcade' && medium === 'community' && ref.get('utm_campaign') === 'e08_playable_daily';
-  if (!(allowed && ref.get('utm_campaign') === 'porcelain_run_daily') && !bracePin && !playground) return;
+    campaign === 'porcelain_run_paper' && ref.get('utm_content') === 'e08_brace_opening';
+  const playground = source === 'playgroundarcade' && medium === 'community' && campaign === 'e08_playable_daily';
+  if (!(allowed && campaign === 'porcelain_run_daily') && !bracePin && !playground) return;
   const paid = document.querySelector('a[href^="https://tindeth.gumroad.com/l/porcelain-run-paper-edition?"]');
   if (paid) {
     const next = new URL(paid.href);

@@ -92,7 +92,11 @@ async function solveBoard(page){
  assert.equal(await page.$eval('#condition',e=>e.textContent),'INTACT');
  return moves.length;
 }
-function params(url){return Object.fromEntries(new URL(url).searchParams);}
+function params(url){
+ const pairs=[...new URL(url).searchParams];
+ assert.equal(new Set(pairs.map(([key])=>key)).size,pairs.length,'no duplicate attribution parameters');
+ return Object.fromEntries(pairs);
+}
 function assertProduct(url,source,medium,content){
  const u=new URL(url);
  assert.equal(u.origin+u.pathname,product);
@@ -296,3 +300,68 @@ for(const [host,source] of [['dles.gg','dles_gg'],['dledirectory.com','dle_direc
   await page.goto(sample);await assertSample(page,source,'referral',dailyCampaign);
  });
 }
+
+// Wordleverse is the Qorble placement, not a second acquisition channel.
+for(const [name,query,referrer] of [
+ ['full UTM','?utm_source=wordleverse.net&utm_medium=referral&utm_campaign=porcelain_run_daily',null],
+ ['source only','?utm_source=wordleverse.net',null],
+ ['missing medium','?utm_source=wordleverse.net&utm_campaign=porcelain_run_daily',null],
+ ['missing campaign','?utm_source=wordleverse.net&utm_medium=referral',null],
+ ['referrer only','','https://wordleverse.net/games/porcelain-run-handle-with-care?email=secret'],
+ ['source and referrer','?utm_source=wordleverse.net&utm_medium=referral&utm_campaign=porcelain_run_daily&utm_source=qorble','https://wordleverse.net/games/porcelain-run-handle-with-care'],
+ ['canonical Qorble','?utm_source=qorble&utm_medium=referral&utm_campaign=porcelain_run_daily',null],
+]){
+ test('Wordleverse / Qorble: '+name+' maps to ONE channel through game, sample, purchase and back',async t=>{
+  const page=await pageFor(t);
+  const privateQuery=(query?'&':'?')+'email=secret&uid=private&utm_content=private';
+  await page.goto(base+query+privateQuery,referrer?{referer:referrer,referrerPolicy:'unsafe-url'}:{});
+  await board(page,'2026-12-27');
+  if(name==='full UTM')await solveBoard(page);
+  const sample=await assertGameLinks(page,'qorble','referral',dailyCampaign);
+  await page.click('a[href="'+sample+'"]');
+  await page.waitForSelector('.actions.noprint');
+  const back=await assertSample(page,'qorble','referral',dailyCampaign);
+  await page.goto(back);await board(page,'2026-12-27');
+  await assertGameLinks(page,'qorble','referral',dailyCampaign);
+  assert.deepEqual(await page.evaluate(()=>[document.cookie,localStorage.length,sessionStorage.length]),['',0,0]);
+ });
+}
+test('Wordleverse direct sample: full and short aliases plus exact catalogue referrer map to Qorble',async t=>{
+ const page=await pageFor(t);
+ for(const [query,referrer] of [
+  ['?utm_source=wordleverse.net&utm_medium=referral&utm_campaign=porcelain_run_daily',null],
+  ['?utm_source=wordleverse.net',null],
+  ['?utm_source=wordleverse.net&utm_campaign=porcelain_run_daily',null],
+  ['?utm_source=wordleverse.net&utm_medium=referral',null],
+  ['?utm_source=qorble&utm_medium=referral&utm_campaign=porcelain_run_daily',null],
+  ['', 'https://wordleverse.net/games/porcelain-run-handle-with-care?email=secret'],
+  ['', 'https://qorble.com/games/private?email=secret'],
+ ]){
+  await page.goto(base+'starter.html'+query+(query?'&':'?')+'id=secret&utm_content=private',referrer?{referer:referrer,referrerPolicy:'unsafe-url'}:{});
+  await assertSample(page,'qorble','referral',dailyCampaign);
+ }
+});
+test('Wordleverse rejects wrong campaign, wrong medium and lookalike sources/referrers',async t=>{
+ const page=await pageFor(t);
+ for(const [query,referrer] of [
+  ['?utm_source=wordleverse.net&utm_medium=paid&utm_campaign=porcelain_run_daily',null],
+  ['?utm_source=wordleverse.net&utm_medium=referral&utm_campaign=private',null],
+  ['?utm_source=wordleverse.net.evil.example&utm_medium=referral&utm_campaign=porcelain_run_daily',null],
+  ['', 'https://wordleverse.net.evil.example/games/private'],
+ ]){
+  const opts=referrer?{referer:referrer,referrerPolicy:'unsafe-url'}:{};
+  await page.goto(base+query,opts);
+  await assertGameLinks(page,'porcelain_run_game','owned');
+  await page.goto(base+'starter.html'+query,opts);
+  await assertSample(page,'free_print_sample','product_sample',null,null);
+ }
+});
+test('dated friend challenge takes precedence over Wordleverse and shares only its public date',async t=>{
+ const page=await pageFor(t,{clipboard:'accept'});
+ await page.goto(base+'?utm_source=wordleverse.net&utm_medium=referral&utm_campaign=porcelain_run_daily&uid=secret#challenge=2026-12-25');
+ await board(page,'2026-12-25');
+ await page.click('#invite');await page.waitForFunction(()=>window.copiedResults.length===1);
+ assert.equal((await page.evaluate(()=>window.copiedResults[0])).split('\n').at(-1),live+'#challenge=2026-12-25');
+ const sample=await assertGameLinks(page,'friend_challenge','referral',dailyCampaign);
+ await page.goto(sample);await assertSample(page,'friend_challenge','referral',dailyCampaign);
+});
