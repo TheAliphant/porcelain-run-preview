@@ -38,6 +38,21 @@ html[data-slowden-display-withdrawn] [data-slowden-display-notice] {margin:2rem;
 :root{color-scheme:dark;--ivory:#f9e5c9;--sub:#a4bcbc;--sea:#73c0a4;--bg:#0b191d;--panel:#192c30}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ivory);font-family:system-ui,sans-serif}main{max-width:29rem;margin:auto;padding:1.1rem .9rem 1.7rem}.deck,.hud,.eyebrow{font:600 .71rem ui-monospace,monospace;letter-spacing:.09em;color:var(--sea)}.eyebrow{margin:.2rem 0}h1{font:500 clamp(2.8rem,12vw,4.5rem)/.89 Georgia,serif;letter-spacing:-.08em;margin:.22em 0 .19em}h1 span{font-style:italic;color:var(--sea)}.lead{color:var(--sub);font-size:.88rem;margin:.4rem 0 .65rem;line-height:1.45}.hud{display:flex;justify-content:space-between;gap:.25rem;padding:.6rem .5rem;background:var(--panel);border-radius:7px 7px 0 0}.canvas-frame{padding:.3rem;background:var(--panel);border-radius:0 0 7px 7px}.board{display:block;width:100%;aspect-ratio:1;border-radius:4px}.actions{display:flex;gap:.32rem;flex-wrap:wrap;margin-top:.55rem}button{font:inherit;font-size:.84rem;color:var(--ivory);min-width:43px;min-height:43px;border-radius:7px;padding:.35rem .55rem;background:var(--panel);border:1px solid #355058;cursor:pointer}button:focus-visible{outline:2px solid var(--sea);outline-offset:2px}button:disabled{opacity:.38;cursor:not-allowed}button.brace{background:#415748;color:#ffefd2}#status{font-size:.84rem;color:#ffb989;min-height:1.15rem;margin:.55rem 0}.deck{display:flex;justify-content:space-between;gap:.3rem}details{font-size:.82rem;color:var(--sub);margin-top:.6rem}details p{line-height:1.45}details strong{color:var(--ivory)}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
 @media(max-height:685px){main{max-width:24rem;padding-top:.55rem}h1{font-size:2.8rem}.board{max-width:315px;margin:auto}button{min-height:42px}.lead{margin-bottom:.3rem}}
 .share-result{display:grid;gap:.35rem;margin-top:.65rem}.share-result button{width:100%;min-height:44px;font:650 .85rem/1.25 system-ui,sans-serif}.share-result button:focus-visible,.share-result textarea:focus-visible{outline:2px solid var(--sea);outline-offset:3px}.share-result button:active{background:var(--sea);color:var(--bg)}.share-result textarea{width:100%;min-height:7.5rem;resize:vertical;background:var(--bg);color:var(--ivory);border:1px solid var(--sub);padding:.5rem;font: 1rem/1.4 system-ui,sans-serif}.share-result[hidden],.share-result textarea[hidden]{display:none}.share-result [role=status]{margin:0;color:var(--sub);font:.8rem/1.35 system-ui,sans-serif}.share-result [role=status]:empty{display:none}
+
+/* Design craft — preserve the railway identity; prioritize playable controls. */
+.actions button{min-width:44px;min-height:44px;font-size:.9rem;line-height:1.25}
+.lead{font-size:.95rem;line-height:1.5}
+.hud{font-size:.78rem;letter-spacing:.055em}
+.deck{font-size:.75rem;letter-spacing:.055em}
+details{font-size:.875rem;line-height:1.5}
+.paper-edition-link{margin:.85rem 0 0;color:var(--sub);font:.875rem/1.5 system-ui,sans-serif}
+.paper-edition-link a{color:var(--ivory);text-underline-offset:.18em;text-decoration-thickness:.08em}
+.paper-edition-link a:focus-visible{outline:2px solid var(--sea);outline-offset:3px}
+@media(max-width:430px){
+ .actions{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:.35rem}
+ .actions button[data-move]:not(.brace){grid-column:span 3}
+ .actions .brace,.actions #undo,.actions #reset{grid-column:span 4}
+}
 </style></head><body><main>
 <div class="eyebrow">FRAGILE FREIGHT SERVICE / <span id="date"></span></div>
 <h1>Porcelain <span>Run.</span></h1>
@@ -52,7 +67,7 @@ html[data-slowden-display-withdrawn] [data-slowden-display-notice] {margin:2rem;
   <textarea id="invite-text" aria-label="Challenge link to copy" readonly hidden></textarea>
   <p id="invite-feedback" role="status"></p>
 </div>
-<aside id="after-solve" hidden style="margin:.55rem 0 .45rem;padding:.68rem .75rem;border-left:2px solid var(--sea);background:var(--panel);font-size:.82rem;">
+<aside id="after-solve" hidden style="margin:.55rem 0 .45rem;padding:.68rem .75rem;border-left:2px solid var(--sea);background:var(--panel);font-size:.875rem;line-height:1.5;">
   <strong>Try a different route on paper.</strong>
   <a target="_blank" rel="noopener" href="https://tindeth.gumroad.com/l/porcelain-run-paper-edition?utm_source=porcelain_run_game&amp;utm_medium=owned&amp;utm_campaign=porcelain_run_paper&amp;utm_content=after_solve" style="color:var(--ivory);text-underline-offset:.18em">See 10 new print puzzles</a>.
   <div class="share-result">
@@ -62,7 +77,7 @@ html[data-slowden-display-withdrawn] [data-slowden-display-notice] {margin:2rem;
   </div>
 </aside><div class="deck"><span id="par"></span><span>NO GLUE. NO SPARES.</span></div>
 <details><summary>Signals &amp; handling</summary><p>Drive with the arrows. <strong>Brace</strong> (Space) stops safely and flips the signal. Each move flips the signal before crossing a gate. Orange sun and blue moon gates only admit their matching signal. The next signal is shown above the board. The upper-left’s workshop is your start. The green station at the lower-right is the depot. <strong>Brace before changing direction</strong> to avoid damaging your vase. Z undoes a move; R restarts.</p></details>
-<!-- paper-edition-link --><p style="margin: .8rem 0 0; color: var(--sub); font: .76rem system-ui,sans-serif;">Prefer a pencil? <a target="_blank" rel="noopener" href="https://tindeth.gumroad.com/l/porcelain-run-paper-edition?utm_source=porcelain_run_game&amp;utm_medium=owned&amp;utm_campaign=porcelain_run_paper&amp;utm_content=game_footer" style="color:var(--ivory);text-underline-offset:.18em">See the optional paper edition</a>, or <a href="./starter.html" style="color:var(--ivory);text-underline-offset:.18em">print a free puzzle first</a>. The daily game stays free.</p>
+<!-- paper-edition-link --><p class="paper-edition-link">Prefer a pencil? <a target="_blank" rel="noopener" href="https://tindeth.gumroad.com/l/porcelain-run-paper-edition?utm_source=porcelain_run_game&amp;utm_medium=owned&amp;utm_campaign=porcelain_run_paper&amp;utm_content=game_footer" style="color:var(--ivory);text-underline-offset:.18em">See the optional paper edition</a>, or <a href="./starter.html" style="color:var(--ivory);text-underline-offset:.18em">print a free puzzle first</a>. The daily game stays free.</p>
 </main><script>const N=6, START=0, END=35, A=['up','right','down','left','wait'], D=[-6,1,6,-1];
 function next(grid,s,action){
  if(s.cracks>=3||s.pos===END)return null;
