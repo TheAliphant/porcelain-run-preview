@@ -293,6 +293,11 @@ render();
     source = 'qorble';
     medium = 'referral';
     campaign = 'porcelain_run_daily';
+  } else if (source === 'just1more.games' &&
+      (!medium || medium === 'referral') && (!campaign || campaign === 'porcelain_run_daily')) {
+    source = 'just1more';
+    medium = 'referral';
+    campaign = 'porcelain_run_daily';
   } else if (source === 'relaydle' && (!medium || medium === 'referral') && !campaign) {
     medium = 'referral';
     campaign = 'porcelain_run_daily';
@@ -303,7 +308,7 @@ render();
         ['https://slowden.com','slowden'], ['https://relaydle.com','relaydle'],
         ['https://dles.gg','dles_gg'], ['https://dledirectory.com','dle_directory'],
         ['https://mydailydle.com','mydailydle'], ['https://krillionverse.com','krillionverse'], ['https://qorble.com','qorble'],
-        ['https://wordleverse.net','qorble']
+        ['https://wordleverse.net','qorble'], ['https://just1more.games','just1more']
       ]);
       if (publicOrigins.has(origin)) {
         source = publicOrigins.get(origin);
@@ -314,7 +319,7 @@ render();
   }
   const allowed =
     (source === 'xander_develops' && medium === 'creator_review') ||
-    (['dle_arena', 'slowden', 'relaydle', 'friend_challenge', 'dles_gg', 'dle_directory', 'mydailydle', 'krillionverse', 'qorble'].includes(source) && medium === 'referral');
+    (['dle_arena', 'slowden', 'relaydle', 'friend_challenge', 'dles_gg', 'dle_directory', 'mydailydle', 'krillionverse', 'qorble', 'just1more'].includes(source) && medium === 'referral');
   const playground = source === 'playgroundarcade' && medium === 'community' && campaign === 'e08_playable_daily';
   if (!(allowed && campaign === 'porcelain_run_daily') && !playground) return;
   // Keep the existing public referral through the optional free sample.

@@ -50,17 +50,26 @@ details{border-top:1px solid var(--border);padding:.75rem 0}summary{cursor:point
     source = 'qorble';
     medium = 'referral';
     campaign = 'porcelain_run_daily';
+  } else if (source === 'just1more.games' &&
+      (!medium || medium === 'referral') && (!campaign || campaign === 'porcelain_run_daily')) {
+    source = 'just1more';
+    medium = 'referral';
+    campaign = 'porcelain_run_daily';
   } else if (!source && !medium && !campaign && document.referrer) {
     try {
       if (['https://qorble.com', 'https://wordleverse.net'].includes(new URL(document.referrer).origin)) {
         source = 'qorble';
         medium = 'referral';
         campaign = 'porcelain_run_daily';
+      } else if (new URL(document.referrer).origin === 'https://just1more.games') {
+        source = 'just1more';
+        medium = 'referral';
+        campaign = 'porcelain_run_daily';
       }
     } catch {}
   }
   const allowed = (source === 'xander_develops' && medium === 'creator_review') ||
-    (['dle_arena', 'slowden', 'relaydle', 'friend_challenge', 'dles_gg', 'dle_directory', 'mydailydle', 'krillionverse', 'qorble'].includes(source) && medium === 'referral');
+    (['dle_arena', 'slowden', 'relaydle', 'friend_challenge', 'dles_gg', 'dle_directory', 'mydailydle', 'krillionverse', 'qorble', 'just1more'].includes(source) && medium === 'referral');
   const bracePin = source === 'pinterest' && medium === 'organic_social' &&
     campaign === 'porcelain_run_paper' && ref.get('utm_content') === 'e08_brace_opening';
   const playground = source === 'playgroundarcade' && medium === 'community' && campaign === 'e08_playable_daily';
